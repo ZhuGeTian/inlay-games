@@ -1,0 +1,35 @@
+dashboard/test/device.browser.js
+  s_28ede11b99a22d::t_349eccc4fea564 14-22
+README.md
+  s_28ede11b99a22d::t_c4661d78175a28 31
+dashboard/public/app.js
+  s_28ede11b99a22d::t_492e5679fecd9f 97-114
+dashboard/public/style.css
+  s_28ede11b99a22d::t_f39c76ee43f45a 27-28
+dashboard/server.mjs
+  s_28ede11b99a22d::t_86c38892af0d2c 142-149
+dashboard/test/pk.test.mjs
+  s_28ede11b99a22d::t_1ebc8ebaee8275 60
+dashboard/test/server.test.mjs
+  s_28ede11b99a22d::t_be2a6c224765bc 120-131
+docs/study-dashboard.md
+  s_28ede11b99a22d::t_793babb88ec152 19-20
+docs/verification.md
+  s_28ede11b99a22d::t_3656bab4ddd2f1 232-237
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "09424e04e77bd5d5a890cdfe1525867005beab21",
+  "prompts": {},
+  "sessions": {
+    "s_28ede11b99a22d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "01a1393c-b8a2-78e1-98f9-5c7f5fc9839e",
+        "model": "unknown"
+      },
+      "human_author": "ZhuGeTian <65574903+ZhuGeTian@users.noreply.github.com>"
+    }
+  }
+}
