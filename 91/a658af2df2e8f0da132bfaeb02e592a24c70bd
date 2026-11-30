@@ -1,0 +1,33 @@
+distribution/install.md
+  s_28ede11b99a22d::t_1c848a69aac159 19-23,45,48,53-54,57,63,87,112,132
+docs/installation.md
+  s_28ede11b99a22d::t_1c848a69aac159 5,7,10,13,19,52,56
+distribution/updatePlugins.xml
+  s_28ede11b99a22d::t_1c848a69aac159 3
+docs/practice.md
+  s_28ede11b99a22d::t_1c848a69aac159 1,5,7
+README.md
+  s_28ede11b99a22d::t_1c848a69aac159 21,69,89,146,166
+build.gradle.kts
+  s_28ede11b99a22d::t_33fa4c7f638762 9
+distribution/inlay-gomoku-0.8.2.zip.sha256
+  s_28ede11b99a22d::t_ee98ba3ba3e5c8 1
+docs/verification.md
+  s_28ede11b99a22d::t_00ca3c37162681 246-251
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "91a658af2df2e8f0da132bfaeb02e592a24c70bd",
+  "prompts": {},
+  "sessions": {
+    "s_28ede11b99a22d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "01a1393c-b8a2-78e1-98f9-5c7f5fc9839e",
+        "model": "unknown"
+      },
+      "human_author": "ZhuGeTian <65574903+ZhuGeTian@users.noreply.github.com>"
+    }
+  }
+}
