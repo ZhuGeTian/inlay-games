@@ -22,3 +22,5 @@ dialog{max-height:85dvh;overscroll-behavior:contain;overflow-wrap:anywhere}
 .retry-option input{flex-shrink:0;margin-top:3px;accent-color:var(--green)}
 .retry-option:has(input:checked){font-weight:650}
 .retry-link{margin-top:8px;padding:5px 10px;background:#f5f7f2;font-size:12px;border:1px solid var(--line)}
+
+.device-filter-label{display:flex;align-items:center;gap:8px;min-width:0;max-width:100%;font-size:12px}.device-filter-label select{max-width:260px;min-width:0;width:100%}

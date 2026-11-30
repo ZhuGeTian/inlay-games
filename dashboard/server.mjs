@@ -43,7 +43,7 @@ export async function analyze(store, range, config, fetcher = fetch) {
   let report;
   try { report = JSON.parse(Buffer.concat(chunks)).choices?.[0]?.message?.content; } catch { throw error(502,'AI返回格式无法识别'); }
   if (typeof report !== 'string' || !report.trim() || report.length > 12000) throw error(502,'AI未返回有效复盘内容');
-  return {report:report.trim(),model:config.model,from:summary.from,to:summary.to,createdAt:Date.now()};
+  return {report:report.trim(),model:config.model,from:summary.from,to:summary.to,deviceId:summary.deviceId||'',createdAt:Date.now()};
 }
 
 export function createApp(options = {}) {
@@ -133,19 +133,19 @@ export function createApp(options = {}) {
       if(req.method==='GET' && path==='/study/api/summary')return json(200,store.summary(query));
       if(req.method==='GET' && path==='/study/api/attempts')return json(200,store.list(query));
       if(req.method==='POST' && /^\/study\/api\/attempts\/[^/]+\/retry$/.test(path)) {
-        limit(req,'retry',60);return json(200,store.retry(path.split('/')[4],await body(req)));
+        limit(req,'retry',60);return json(200,{...store.retry(path.split('/')[4],await body(req)),deviceId:'dashboard-retry',deviceName:'看板重做'});
       }
       if(req.method==='GET' && path.startsWith('/study/api/attempts/')) {
-        const found=db.prepare('SELECT snapshot FROM attempts WHERE event_id=?').get(path.split('/').pop());if(!found)throw error(404,'记录不存在');return json(200,JSON.parse(found.snapshot));
+        const found=db.prepare('SELECT a.snapshot,a.device_id,d.name device_name FROM attempts a JOIN devices d ON d.id=a.device_id WHERE a.event_id=?').get(path.split('/').pop());if(!found)throw error(404,'记录不存在');return json(200,{...JSON.parse(found.snapshot),deviceId:found.device_id,deviceName:found.device_name});
       }
-      if(req.method==='GET' && path==='/study/api/devices')return json(200,db.prepare("SELECT id,name,created_at,last_seen,revoked FROM devices WHERE id<>'dashboard-retry' ORDER BY created_at DESC").all());
+      if(req.method==='GET' && path==='/study/api/devices')return json(200,db.prepare("SELECT id,name,created_at,last_seen,revoked FROM devices WHERE (?=1 OR id<>'dashboard-retry') ORDER BY created_at DESC").all(query.all==='1'?1:0));
       if(req.method==='POST' && path==='/study/api/pairing') {limit(req,'pairing',6);const code=randomBytes(6).toString('hex').toUpperCase();db.prepare('DELETE FROM pairing').run();db.prepare('INSERT INTO pairing VALUES(?,?)').run(hash(code),Date.now()+600000);return json(200,{code,expiresIn:600});}
       if(req.method==='POST' && path==='/study/api/revoke') {const input=await body(req);if(typeof input.id!=='string')throw error(400,'设备编号无效');db.prepare('UPDATE devices SET revoked=1 WHERE id=?').run(input.id);return json(200,{ok:true});}
-      if(req.method==='GET' && path==='/study/api/analyses')return json(200,db.prepare('SELECT * FROM analyses ORDER BY id DESC LIMIT 10').all());
+      if(req.method==='GET' && path==='/study/api/analyses'){const {deviceId}=store.range(query);return json(200,db.prepare('SELECT * FROM analyses WHERE device_id=? ORDER BY id DESC LIMIT 10').all(deviceId));}
       if(req.method==='POST' && path==='/study/api/analyze') {
         limit(req,'ai',10,3600000);if(analyzing || Date.now()-lastAnalysis<60000)throw error(429,'请等待当前分析完成，一分钟后可重新分析');
         const range=store.range(await body(req)); analyzing=true;
-        try {const result=await analyze(store,range,ai,options.fetcher);db.prepare('INSERT INTO analyses(created_at,from_day,to_day,model,report) VALUES(?,?,?,?,?)').run(result.createdAt,result.from,result.to,result.model,result.report);lastAnalysis=Date.now();return json(200,result);} finally {analyzing=false;}
+        try {const result=await analyze(store,range,ai,options.fetcher);db.prepare('INSERT INTO analyses(created_at,from_day,to_day,model,report,device_id) VALUES(?,?,?,?,?,?)').run(result.createdAt,result.from,result.to,result.model,result.report,result.deviceId);lastAnalysis=Date.now();return json(200,result);} finally {analyzing=false;}
       }
       throw error(404,'未找到接口');
     } catch(e) {if(!res.headersSent)json(e.status||500,{error:e.status?e.message:'服务暂时异常，请稍后重试'});else res.end();}

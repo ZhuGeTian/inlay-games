@@ -6,7 +6,7 @@ import {join} from 'node:path';
 import {randomUUID} from 'node:crypto';
 import {backup,DatabaseSync} from 'node:sqlite';
 import {createApp,passwordHash,analyze} from '../server.mjs';
-import {dayOf,validateAttempt} from '../store.mjs';
+import {dayOf,validateAttempt,openStore} from '../store.mjs';
 const attempt=(extra={})=>({eventId:randomUUID(),occurredAt:Date.now(),paperId:'a'.repeat(64),questionId:'q1',type:'single',paperTitle:'测试卷',section:'言语理解',material:'',stem:'这里填写____。',options:['甲','乙','丙','丁'],selected:'A',answer:'B',explanation:'测试解析',source:'用户提供',...extra});
 test('登录、配对、幂等同步、统计、撤销、AI和在线备份',async()=>{
  const dir=await mkdtemp(join(tmpdir(),'study-test-'));let app;
@@ -82,7 +82,8 @@ test('看板重做：鉴权、防伪、幂等、题型与历史统计',async()=>
   assert.equal((await req(path,{...input,selected:'C'})).status,409);
   assert.equal((await req('attempts/'+source.eventId)).data.selected,'A');
   let totals=(await req('summary')).data.totals;assert.equal(totals.attempts,2);assert.equal(totals.questions,1);assert.equal(totals.accuracy,50);
-  assert.equal((await req('attempts?result=wrong')).data.rows[0].latest_correct,1);
+  // 网页重做属于独立来源，不能将原IDE设备标成后来已答对。
+  assert.equal((await req('attempts?result=wrong')).data.rows[0].latest_correct,0);
   assert.equal((await req('devices')).data.length,1);
   for(const extra of [{type:'multiple',answer:'AC',selected:'A'},{type:'boolean',options:['正确','错误'],answer:'B',selected:'A'},{answer:'',selected:'A'}]){
    const a=attempt({...extra,questionId:randomUUID()});app.store.ingest('test',[a]);
@@ -93,4 +94,38 @@ test('看板重做：鉴权、防伪、幂等、题型与历史统计',async()=>
   assert.equal((await req('summary')).data.totals.attempts,9);
   await req('logout',{});assert.equal((await req(path,{eventId:randomUUID(),selected:'A'})).status,401);
  }finally{await app.close();}
+});
+
+// 同一道题由不同设备作答时，统计、纠错标记和AI样本必须保持设备范围一致。
+test('按设备筛选统计、明细、AI报告和撤销设备历史',async()=>{
+ let sent;
+ const app=createApp({dbPath:':memory:',origin:'http://localhost',passwordHash:passwordHash('device-test'),ai:{base:'https://example.com',model:'test',key:'secret'},fetcher:async(url,opt)=>{sent=JSON.parse(JSON.parse(opt.body).messages[1].content);return new Response(JSON.stringify({choices:[{message:{content:'设备范围测试报告'}}]}));}});
+ try{
+  await new Promise(r=>app.server.listen(0,'127.0.0.1',r));const base='http://127.0.0.1:'+app.server.address().port+'/study/api/';let cookie='';
+  const req=async(path,data)=>{const r=await fetch(base+path,{method:data===undefined?'GET':'POST',headers:{cookie,origin:'http://localhost','x-study-request':'1','content-type':'application/json'},body:data===undefined?undefined:JSON.stringify(data)});return {status:r.status,value:await r.json(),headers:r.headers};};
+  const login=await req('login',{password:'device-test'});cookie=login.headers.get('set-cookie').split(';')[0];
+  for(const id of ['device-a','device-b'])app.store.db.prepare('INSERT INTO devices(id,name,token_hash,created_at) VALUES(?,?,?,?)').run(id,'同名电脑',id,Date.now());
+  const wrong=attempt({stem:'甲设备错题'}),right=attempt({selected:'B',stem:'乙设备题目'});
+  app.store.ingest('device-a',[wrong,attempt({questionId:'unknown',answer:''})]);app.store.ingest('device-b',[right]);
+  const all=(await req('summary')).value;assert.equal(all.totals.attempts,3);
+  const a=(await req('summary?deviceId=device-a')).value,b=(await req('summary?deviceId=device-b')).value;
+  assert.deepEqual([a.totals.attempts,a.totals.wrong,a.totals.unknown,a.totals.accuracy],[2,1,1,0]);assert.equal(b.totals.accuracy,100);
+  assert.equal(a.daily[0].attempts,2);assert.equal(a.sections[0].attempts,2);
+  const rows=(await req('attempts?deviceId=device-a&result=wrong')).value.rows;assert.equal(rows.length,1);assert.equal(rows[0].latest_correct,0);assert.equal(rows[0].device_id,'device-a');assert.equal(rows[0].device_name,'同名电脑');
+  const detail=(await req('attempts/'+wrong.eventId)).value;assert.equal(detail.deviceId,'device-a');
+  assert.equal((await req('summary?deviceId=missing')).status,400);assert.equal((await req('analyses?deviceId=missing')).status,400);
+  const retried=(await req('attempts/'+wrong.eventId+'/retry',{eventId:randomUUID(),selected:'B'})).value;assert.equal(retried.deviceId,'dashboard-retry');
+  assert.equal((await req('summary?deviceId=dashboard-retry')).value.totals.attempts,1);assert.equal((await req('devices?all=1')).value.length,3);
+  await req('revoke',{id:'device-b'});assert.equal((await req('summary?deviceId=device-b')).value.totals.attempts,1);
+  assert.equal((await req('analyze',{deviceId:'device-a'})).status,200);assert.equal(sent.summary.totals.attempts,2);assert.equal(sent.wrongSamples.length,1);assert.equal(sent.wrongSamples[0].stem,'甲设备错题');
+  assert.equal((await req('analyses?deviceId=device-a')).value.length,1);assert.equal((await req('analyses?deviceId=device-b')).value.length,0);assert.equal((await req('analyses')).value.length,0);
+ }finally{await app.close();}
+});
+
+// 旧AI报告加设备字段后仍作为全设备报告保留，重复启动不会重复迁移。
+test('旧AI报告设备字段迁移不丢内容',async()=>{
+ const dir=await mkdtemp(join(tmpdir(),'device-migration-')),path=join(dir,'db.sqlite');
+ try{let db=new DatabaseSync(path);db.exec("CREATE TABLE analyses(id INTEGER PRIMARY KEY,created_at INTEGER NOT NULL,from_day TEXT NOT NULL,to_day TEXT NOT NULL,model TEXT NOT NULL,report TEXT NOT NULL); INSERT INTO analyses VALUES(1,1,'2026-11-01','2026-11-02','test','旧报告内容');");db.close();
+  for(let i=0;i<2;i++){const store=openStore(path);const report=store.db.prepare('SELECT * FROM analyses').get();assert.equal(report.report,'旧报告内容');assert.equal(report.device_id,'');store.close();}
+ }finally{await rm(dir,{recursive:true,force:true});}
 });
