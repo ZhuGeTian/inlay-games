@@ -40,14 +40,14 @@ public final class PracticeCatalogTest {
             assertEquals(4, paper.questions().stream().filter(q -> q.type().equals("boolean")).count());
             assertEquals(2, paper.questions().stream().filter(q -> q.type().equals("multiple")).count());
             assertEquals(84, paper.questions().stream().filter(q -> q.type().equals("single")).count());
-            assertEquals(paper.title().startsWith("2026") ? 30 : 29, paper.questions().stream().filter(q -> !q.answer().isEmpty()).count());
+            assertEquals(paper.title().startsWith("2026") ? 45 : 44, paper.questions().stream().filter(q -> !q.answer().isEmpty()).count());
             for (int i = 15; i < 20; i++) assertTrue(paper.questions().get(i).stem().contains("____"));
-            for (int i = 0; i < 30; i++) {
+            for (int i = 0; i < 45; i++) {
                 var q = paper.questions().get(i);
                 assertFalse(q.explanation().isEmpty()); assertFalse(q.answerSource().isBlank());
                 assertEquals("参考答案", q.answerLabel());
             }
-            assertTrue(paper.questions().subList(30, 90).stream().allMatch(q -> q.answer().isEmpty() && q.explanation().isEmpty()));
+            assertTrue(paper.questions().subList(45, 90).stream().allMatch(q -> q.answer().isEmpty() && q.explanation().isEmpty()));
             for (int i = 70; i < 90; i++) {
                 var q = paper.questions().get(i); assertFalse(q.material().isBlank());
                 var first = paper.questions().get(70 + (i - 70) / 5 * 5);

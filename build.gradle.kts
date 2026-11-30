@@ -6,7 +6,7 @@ plugins {
 }
 allprojects {
     group = "dev.gomoku"
-    version = "0.8.2"
+    version = "0.8.3"
     repositories { mavenCentral() }
 }
 subprojects {

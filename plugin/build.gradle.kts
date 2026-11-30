@@ -65,4 +65,4 @@ providers.gradleProperty("practiceBanksDir").orNull?.let { directory ->
 }
 
 // Do not leave private resources in a later ordinary build's output directory.
-tasks.processResources { doFirst { delete(destinationDir.resolve("practice/papers"), destinationDir.resolve("practice/text")) } }
+tasks.processResources { doFirst { delete(destinationDir.resolve("practice/papers"), destinationDir.resolve("practice/text"), destinationDir.resolve("practice/quantity-answers")) } }

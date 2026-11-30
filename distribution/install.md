@@ -16,11 +16,11 @@
 | --- | --- |
 | 插件名称 | Moyu Collection（摸鱼合集） |
 | 插件 ID | `dev.gomoku.inlay` |
-| 版本 | `0.8.2` |
-| ZIP | https://zhugetian.com/gomoku/downloads/inlay-gomoku-0.8.2.zip |
-| 文件大小 | `29574380` 字节 |
-| SHA-256 | `876fe7b0cbc3c90f7d7e235f700cd5cda6ddc962627c2d23f1106fca88d81f83` |
-| 校验文件 | https://zhugetian.com/gomoku/downloads/inlay-gomoku-0.8.2.zip.sha256 |
+| 版本 | `0.8.3` |
+| ZIP | https://zhugetian.com/gomoku/downloads/inlay-gomoku-0.8.3.zip |
+| 文件大小 | `29611429` 字节 |
+| SHA-256 | `ad20ba767eb67fe288c8a6759538bd9826eb949974157620168eabf3cabc5f0c` |
+| 校验文件 | https://zhugetian.com/gomoku/downloads/inlay-gomoku-0.8.3.zip.sha256 |
 | 插件仓库 | https://zhugetian.com/gomoku/updatePlugins.xml |
 | IntelliJ 平台 Build 范围 | `232.10072.27` 至 `262.*` |
 | ZIP 内顶层目录 | `inlay-gomoku/` |
@@ -42,25 +42,25 @@
 macOS / Linux 下载示例（使用系统已有工具即可）：
 
 ```sh
-curl --fail --location --output inlay-gomoku-0.8.2.zip 'https://zhugetian.com/gomoku/downloads/inlay-gomoku-0.8.2.zip'
+curl --fail --location --output inlay-gomoku-0.8.3.zip 'https://zhugetian.com/gomoku/downloads/inlay-gomoku-0.8.3.zip'
 ```
 
-macOS 可用 `shasum -a 256 inlay-gomoku-0.8.2.zip`；Linux 可用 `sha256sum inlay-gomoku-0.8.2.zip`。
+macOS 可用 `shasum -a 256 inlay-gomoku-0.8.3.zip`；Linux 可用 `sha256sum inlay-gomoku-0.8.3.zip`。
 
 Windows PowerShell 示例：
 
 ```powershell
-Invoke-WebRequest -Uri 'https://zhugetian.com/gomoku/downloads/inlay-gomoku-0.8.2.zip' -OutFile 'inlay-gomoku-0.8.2.zip'
-Get-FileHash -Algorithm SHA256 'inlay-gomoku-0.8.2.zip'
+Invoke-WebRequest -Uri 'https://zhugetian.com/gomoku/downloads/inlay-gomoku-0.8.3.zip' -OutFile 'inlay-gomoku-0.8.3.zip'
+Get-FileHash -Algorithm SHA256 'inlay-gomoku-0.8.3.zip'
 ```
 
-再检查 ZIP 中 `inlay-gomoku/lib/plugin-0.8.2.jar` 的 `META-INF/plugin.xml`，确认插件 ID、版本、Build 范围与上表相同。解压前拒绝绝对路径、`..` 路径和符号链接。
+再检查 ZIP 中 `inlay-gomoku/lib/plugin-0.8.3.jar` 的 `META-INF/plugin.xml`，确认插件 ID、版本、Build 范围与上表相同。解压前拒绝绝对路径、`..` 路径和符号链接。
 
 ## 3. 安装到目标 IDE
 
 选择一个适合当前环境的方式即可。不要同时尝试多个方式，不要改项目源码或替换其他插件。
 
-安装前检查已有插件版本。若已安装并启用了 0.8.2 或更高版本，报告现状，不重复安装或降级。
+安装前检查已有插件版本。若已安装并启用了 0.8.3 或更高版本，报告现状，不重复安装或降级。
 
 ### IDE 已打开且 AI 能操作界面
 
@@ -84,7 +84,7 @@ Windows PowerShell：
 
 macOS 常见启动程序为 Android Studio 应用包内的 `Contents/MacOS/studio` 或 IDEA 的 `Contents/MacOS/idea`；Windows / Linux 使用目标 IDE 的 `bin` 目录中的启动程序。以已识别的实际路径为准。
 
-命令提示“已安装”不代表已经升级到 0.8.2，必须检查实际版本。已有相同或更高版本时保留；已有更低版本但命令未升级时，改用“从磁盘安装”或下面的离线步骤。部分 Android Studio 构建可能不支持此命令，不能把启动 IDE 窗口当作安装成功。
+命令提示“已安装”不代表已经升级到 0.8.3，必须检查实际版本。已有相同或更高版本时保留；已有更低版本但命令未升级时，改用“从磁盘安装”或下面的离线步骤。部分 Android Studio 构建可能不支持此命令，不能把启动 IDE 窗口当作安装成功。
 
 这个方法采用 JetBrains 的 [命令行安装机制](https://www.jetbrains.com/help/idea/install-plugins-from-the-command-line.html) 和 [自定义插件仓库格式](https://plugins.jetbrains.com/docs/intellij/custom-plugin-repository.html)。无需修改全局 Java 环境。
 
@@ -109,7 +109,7 @@ macOS 常见启动程序为 Android Studio 应用包内的 `Contents/MacOS/studi
 1. 在插件目录旁的临时目录完整解压，保持 `inlay-gomoku/lib/*.jar` 结构，不要只复制主 JAR。
 2. 在用户插件目录查找 ID 为 `dev.gomoku.inlay` 的旧插件；以 JAR 内 `plugin.xml` 为依据，不只依赖文件夹名字。存在版本更高的插件时不降级。
 3. 把这个插件的旧目录移到**插件扫描目录之外**备份，再把暂存的 `inlay-gomoku` 目录移入用户插件目录；失败时恢复备份。不要合并新旧 `lib`，不要删除整个用户插件目录。
-4. 确认目标形如 `<真实用户插件目录>/inlay-gomoku/lib/plugin-0.8.2.jar`。用户启动 IDE 后启用 Moyu Collection（摸鱼合集）；若原来手动禁用了它，保留该设置并提示用户。
+4. 确认目标形如 `<真实用户插件目录>/inlay-gomoku/lib/plugin-0.8.3.jar`。用户启动 IDE 后启用 Moyu Collection（摸鱼合集）；若原来手动禁用了它，保留该设置并提示用户。
 
 ## 4. 如实反馈安装结果
 
@@ -129,7 +129,7 @@ macOS 常见启动程序为 Android Studio 应用包内的 `Contents/MacOS/studi
 
 0.6.6：题目与全部选项一次完整显示，行数不足时自动撑开；长解析仍按设置行数翻段。短选项根据宽度并排，选中仅同色加粗。默认隐藏顶部试卷信息及底部操作栏，Ctrl+D可恢复；题目内右键只保留翻页、作答、提交、重做等基础操作。完整设置留在Tools或题目外右键菜单。 修复原两卷10道填词题的横线显示，旧进度保留。
 
-0.8.2提供2017—2026广东行测15套卷、1470道卷内题，以及七板块17册专项（精确去重1415题），另保留原225题言语专项。通过“套卷练习”按年/卷别选卷，“历年板块练习”选专项，“本卷板块”只筛当前卷。政治理论、常识、言语理解、数量关系、判断推理、科学推理、资料分析均支持。套卷共593题有可匹配来源的非官方参考答案，其余877题暂不判分；板块分册是相同题目的另一个练习入口，不计为新增真题。原有三份题库ID、进度和错题保留。下一页依次显示题目、答案、下一题；区域、字号及Ctrl+D设置继续可用。
+0.8.3提供2017—2026广东行测15套卷、1470道卷内题，以及七板块17册专项（精确去重1415题），另保留原225题言语专项。通过“套卷练习”按年/卷别选卷，“历年板块练习”选专项，“本卷板块”只筛当前卷。政治理论、常识、言语理解、数量关系、判断推理、科学推理、资料分析均支持。套卷共593题有可匹配来源的非官方参考答案，其余877题暂不判分；板块分册是相同题目的另一个练习入口，不计为新增真题。原有三份题库ID、进度和错题保留。下一页依次显示题目、答案、下一题；区域、字号及Ctrl+D设置继续可用。
 
 0.6.3 新增 Ctrl+D：在刷题编辑器中隐藏／显示顶部两行试卷信息和完整底部操作栏；隐藏时只保留正文并收缩区域，当前页、题目和作答保持不变。设置自动保存，题目内右键仍可翻页、提交；恢复辅助区使用Ctrl+D或完整菜单。macOS 同样使用 Control+D；Ctrl+G 仍控制整个面板。
 

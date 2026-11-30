@@ -9,6 +9,26 @@ import java.util.*;
 import static org.junit.Assert.*;
 
 public final class PracticeTextTest {
+    // 补答案保留身份，并拒绝覆盖原答案及不存在的题号。
+    @Test public void answerSupplementOnlyFillsUnansweredQuestions() throws Exception {
+        var paper = PracticePaper.parse(PracticePaperTest.sample());
+        var question = paper.questions().get(3);
+        assertEquals("", question.answer());
+        var value = JsonParser.parseString("""
+                {"answer":"D", "explanation":"独立复算的简要解法。", "source":"非官方参考；用户提供题目。"}
+                """).getAsJsonObject();
+        var entries = new JsonObject(); entries.add(question.id(), value);
+        var filled = PracticeAnswers.apply(paper, entries);
+        assertEquals(paper.id(), filled.id());
+        assertEquals(question.id(), filled.questions().get(3).id());
+        assertEquals(question.options(), filled.questions().get(3).options());
+        assertEquals("D", filled.questions().get(3).answer());
+        assertEquals("参考答案", filled.questions().get(3).answerLabel());
+        assertThrows(IOException.class, () -> PracticeAnswers.apply(filled, entries));
+        var unknown = new JsonObject(); unknown.add("absent", value);
+        assertThrows(IOException.class, () -> PracticeAnswers.apply(paper, unknown));
+    }
+
     // 验证替换仅影响显示，选项顺序、题号、答案和其他题目保持原样。
     @Test public void replacesImagesWithoutChangingScoringFields() throws Exception {
         var root = PracticePaperTest.json();
@@ -70,6 +90,9 @@ public final class PracticeTextTest {
                     assertTrue(q.id(), q.materialImages().isEmpty());
                     assertFalse(q.id(), q.stem().contains("见原题图"));
                     assertFalse(q.id(), q.stem().isBlank());
+                    assertTrue(q.id(), q.answer().matches("[A-D]"));
+                    assertFalse(q.id(), q.explanation().isBlank());
+                    assertFalse(q.id(), q.answerSource().isBlank());
                     for (var option : q.options()) {
                         assertNull(q.id(), option.image());
                         assertFalse(q.id(), option.text().isBlank());
@@ -78,6 +101,17 @@ public final class PracticeTextTest {
                     if (q.id().equals("gd-2020-town-031")) {
                         assertEquals("5,13,25,41,( )", q.stem());
                         assertEquals(List.of("52", "55", "58", "61"), q.options().stream().map(PracticePaper.Option::text).toList());
+                        assertEquals("D", q.answer());
+                        assertTrue(q.explanation().contains("61"));
+                        var progress = new PracticeProgress();
+                        progress.index = i;
+                        progress.choices.put(q.id(), "A");
+                        progress.submitted.put(q.id(), "A"); // 模拟旧版无答案时已经提交的选择。
+                        progress.normalize(paper);
+                        assertEquals(i, progress.index);
+                        assertEquals("A", progress.submitted.get(q.id()));
+                        assertTrue(progress.mistakes.contains(q.id()));
+                        assertTrue(progress.result(q).startsWith("错误"));
                     }
                 }
             }

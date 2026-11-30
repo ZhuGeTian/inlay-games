@@ -7,13 +7,17 @@ import java.util.*;
 
 /** Bundled reference answers augment exact paper hashes without changing cached paper identity. */
 final class PracticeAnswers {
+    // 依次补充原有解析和数量关系解析，只填空答案，不覆盖已发行答案。
     static PracticePaper apply(PracticePaper paper) throws IOException {
-        try (var input = PracticeAnswers.class.getResourceAsStream("/practice/answers/" + paper.id() + ".json")) {
-            if (input == null) return paper;
-            byte[] bytes = input.readNBytes(128 * 1024 + 1);
-            if (bytes.length > 128 * 1024) throw new IOException("参考答案文件过大。");
-            return apply(paper, JsonParser.parseString(new String(bytes, StandardCharsets.UTF_8)).getAsJsonObject());
-        } catch (RuntimeException e) { throw new IOException("参考答案格式错误。", e); }
+        for (String directory : List.of("answers", "quantity-answers")) {
+            try (var input = PracticeAnswers.class.getResourceAsStream("/practice/" + directory + "/" + paper.id() + ".json")) {
+                if (input == null) continue;
+                byte[] bytes = input.readNBytes(128 * 1024 + 1);
+                if (bytes.length > 128 * 1024) throw new IOException("参考答案文件过大。");
+                paper = apply(paper, JsonParser.parseString(new String(bytes, StandardCharsets.UTF_8)).getAsJsonObject());
+            } catch (RuntimeException e) { throw new IOException("参考答案格式错误。", e); }
+        }
+        return paper;
     }
     // 每个补充项必须对应原题，答案合法且注明来源；不覆盖题库已有答案。
     static PracticePaper apply(PracticePaper paper, JsonObject entries) throws IOException {
