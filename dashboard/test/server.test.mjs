@@ -117,6 +117,18 @@ test('按设备筛选统计、明细、AI报告和撤销设备历史',async()=>{
   const retried=(await req('attempts/'+wrong.eventId+'/retry',{eventId:randomUUID(),selected:'B'})).value;assert.equal(retried.deviceId,'dashboard-retry');
   assert.equal((await req('summary?deviceId=dashboard-retry')).value.totals.attempts,1);assert.equal((await req('devices?all=1')).value.length,3);
   await req('revoke',{id:'device-b'});assert.equal((await req('summary?deviceId=device-b')).value.totals.attempts,1);
+  const before=JSON.stringify(app.store.db.prepare('SELECT id,token_hash,created_at,last_seen,revoked FROM devices ORDER BY id').all());
+  assert.equal((await req('devices/rename',{id:'device-a',name:'  小王的电脑  '})).status,200);
+  assert.equal((await req('devices/rename',{id:'device-b',name:'小李（已停用）'})).status,200);
+  assert.equal((await req('devices/rename',{id:'missing',name:'test'})).status,404);
+  assert.equal((await req('devices/rename',{id:'dashboard-retry',name:'test'})).status,400);
+  for(const name of ['', '  ', 'x'.repeat(81),null])assert.equal((await req('devices/rename',{id:'device-a',name})).status,400);
+  assert.equal((await req('devices/rename',null)).status,400);
+  assert.equal((await req('attempts/'+wrong.eventId)).value.deviceName,'小王的电脑');
+  assert.equal((await req('attempts?deviceId=device-a')).value.rows[0].device_name,'小王的电脑');
+  assert.equal((await req('devices?all=1')).value.find(d=>d.id==='device-b').name,'小李（已停用）');
+  assert.equal(JSON.stringify(app.store.db.prepare('SELECT id,token_hash,created_at,last_seen,revoked FROM devices ORDER BY id').all()),before);
+
   assert.equal((await req('analyze',{deviceId:'device-a'})).status,200);assert.equal(sent.summary.totals.attempts,2);assert.equal(sent.wrongSamples.length,1);assert.equal(sent.wrongSamples[0].stem,'甲设备错题');
   assert.equal((await req('analyses?deviceId=device-a')).value.length,1);assert.equal((await req('analyses?deviceId=device-b')).value.length,0);assert.equal((await req('analyses')).value.length,0);
  }finally{await app.close();}

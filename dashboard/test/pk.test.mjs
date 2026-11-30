@@ -57,7 +57,7 @@ test('PK邀请登录、同源校验、访客隔离和双人提交',async()=>{
   assert.equal((await req('pk/login',{token,name:''})).status,400);
   const guest=(await req('pk/login',{token,name:'乙'})).cookie;assert(guest.startsWith('moyu_pk='));assert.equal((await req('pk/login',{token,name:'丙'})).status,401);
   for(const endpoint of ['summary','attempts','devices','analyses','session'])assert.equal((await req(endpoint,undefined,guest)).status,401);
-  assert.equal((await req('pk/invite',{},guest)).status,403);assert.equal((await req('pairing',{},guest)).status,401);
+  assert.equal((await req('pk/invite',{},guest)).status,403);assert.equal((await req('pairing',{},guest)).status,401);assert.equal((await req('devices/rename',{id:'test',name:'伪造'},guest)).status,401);assert.equal((await req('devices/rename',{id:'test',name:'伪造'},owner,'https://evil.example')).status,403);
   await req('pk/join',{name:'甲'},owner);let room=(await req('pk/join',{name:'乙'},guest)).data.room;time+=3000;
   assert.equal((await req('pk/state',undefined,guest)).data.room.id,room.id);
   const input={roomId:room.id,questionIndex:0,revision:1,answers:Array(5).fill('')};assert.equal((await req('pk/submit',input,guest,'https://evil.example')).status,403);

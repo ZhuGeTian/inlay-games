@@ -139,6 +139,14 @@ export function createApp(options = {}) {
         const found=db.prepare('SELECT a.snapshot,a.device_id,d.name device_name FROM attempts a JOIN devices d ON d.id=a.device_id WHERE a.event_id=?').get(path.split('/').pop());if(!found)throw error(404,'记录不存在');return json(200,{...JSON.parse(found.snapshot),deviceId:found.device_id,deviceName:found.device_name});
       }
       if(req.method==='GET' && path==='/study/api/devices')return json(200,db.prepare("SELECT id,name,created_at,last_seen,revoked FROM devices WHERE (?=1 OR id<>'dashboard-retry') ORDER BY created_at DESC").all(query.all==='1'?1:0));
+      // 只修改展示名称，保留设备编号、上传凭证与历史数据关联。
+      if(req.method==='POST' && path==='/study/api/devices/rename') {
+        const input=await body(req);
+        if(!input||typeof input.id!=='string'||!/^[a-zA-Z0-9_-]{1,80}$/.test(input.id)||input.id==='dashboard-retry')throw error(400,'设备编号无效');
+        if(typeof input.name!=='string'||!input.name.trim()||input.name.trim().length>80)throw error(400,'设备名称需为1–80字');
+        const result=db.prepare('UPDATE devices SET name=? WHERE id=?').run(input.name.trim(),input.id);
+        if(!result.changes)throw error(404,'设备不存在');return json(200,{ok:true});
+      }
       if(req.method==='POST' && path==='/study/api/pairing') {limit(req,'pairing',6);const code=randomBytes(6).toString('hex').toUpperCase();db.prepare('DELETE FROM pairing').run();db.prepare('INSERT INTO pairing VALUES(?,?)').run(hash(code),Date.now()+600000);return json(200,{code,expiresIn:600});}
       if(req.method==='POST' && path==='/study/api/revoke') {const input=await body(req);if(typeof input.id!=='string')throw error(400,'设备编号无效');db.prepare('UPDATE devices SET revoked=1 WHERE id=?').run(input.id);return json(200,{ok:true});}
       if(req.method==='GET' && path==='/study/api/analyses'){const {deviceId}=store.range(query);return json(200,db.prepare('SELECT * FROM analyses WHERE device_id=? ORDER BY id DESC LIMIT 10').all(deviceId));}

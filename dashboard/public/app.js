@@ -94,7 +94,24 @@ function report(r){const id=r.device_id||r.deviceId||'',label=[...$('device-filt
 async function history(){const deviceId=$('device-filter').value,items=await api('analyses?deviceId='+encodeURIComponent(deviceId));if(deviceId!==$('device-filter').value)return;$('analysis-history').replaceChildren();$('analysis').replaceChildren(el('p','当前设备范围还没有AI复盘。','muted'));if(items.length){report(items[0]);for(const item of items){const b=el('button',date(item.created_at)+' 的复盘','history-button');b.onclick=()=>report(item);$('analysis-history').append(b);}}}
 async function refresh(){const seq=++state.request;const [s,r]=await Promise.all([api('summary?'+query()),api('attempts?'+query())]);if(seq!==state.request)return;metrics(s);trend(s);sections(s);records(r);$('records-title').textContent=$('result-filter').value==='wrong'?'错题记录':'练习记录';}
 async function start(){state.session=await api('session');$('login').hidden=true;$('app').hidden=false;$('ai-state').textContent=state.session.aiConfigured?'由 '+state.session.aiModel+' 分析当前日期范围':'AI尚未配置，统计功能可以正常使用';$('analyze').disabled=!state.session.aiConfigured;await loadDevices();await Promise.all([refresh(),history()]);}
-async function devices(){const rows=await api('devices');$('device-list').replaceChildren();for(const row of rows){const n=el('div',undefined,'device-row');n.append(el('div',deviceLabel(row.id,row.name)+' · '+(row.revoked?'已撤销':row.last_seen?'最近同步 '+date(row.last_seen):'等待首次同步')));if(!row.revoked){const b=el('button','撤销','secondary');b.onclick=run(async()=>{if(!confirm('停止接收这台设备的新记录？已同步记录仍会保留。'))return;await api('revoke',{id:row.id});await devices();});n.append(b);}$('device-list').append(n);}if(!rows.length)$('device-list').append(el('p','还没有连接的设备。','muted'));openDialog($('devices'));}
+// 设备备注只改名称；已撤销设备也可改名，便于辨认历史记录。
+async function devices(){
+ const rows=await api('devices');$('device-list').replaceChildren();
+ for(const row of rows){
+  const n=el('div',undefined,'device-row'),info=el('div',deviceLabel(row.id,row.name)+' · '+(row.revoked?'已撤销':row.last_seen?'最近同步 '+date(row.last_seen):'等待首次同步'),'device-info');
+  const actions=el('div',undefined,'device-actions'),rename=el('button','改名','secondary');rename.type='button';actions.append(rename);
+  const form=el('form',undefined,'device-rename-form'),input=el('input');form.hidden=true;input.value=row.name;input.maxLength=80;input.required=true;input.setAttribute('aria-label','设备备注名称');
+  const save=el('button','保存','primary'),cancel=el('button','取消','secondary'),status=el('p','','hint');save.type='submit';cancel.type='button';status.setAttribute('role','status');
+  form.append(input,save,cancel,status);
+  rename.onclick=()=>{form.hidden=false;rename.disabled=true;input.focus();input.select();};
+  cancel.onclick=()=>{form.hidden=true;rename.disabled=false;input.value=row.name;status.textContent='';rename.focus();};
+  // 保存后按原编号保留筛选，同时刷新记录名称和AI报告的范围标签。
+  form.onsubmit=async event=>{event.preventDefault();if(save.disabled)return;save.disabled=true;cancel.disabled=true;status.textContent='正在保存…';try{await api('devices/rename',{id:row.id,name:input.value});await loadDevices();await Promise.all([refresh(),history()]);await devices();}catch(e){status.textContent=e.message;}finally{save.disabled=false;cancel.disabled=false;}};
+  if(!row.revoked){const revoke=el('button','撤销','secondary');revoke.onclick=run(async()=>{if(!confirm('停止接收这台设备的新记录？已同步记录仍会保留。'))return;await api('revoke',{id:row.id});await devices();});actions.append(revoke);}
+  n.append(info,actions,form);$('device-list').append(n);
+ }
+ if(!rows.length)$('device-list').append(el('p','还没有连接的设备。','muted'));openDialog($('devices'));
+}
 $('login-form').onsubmit=run(async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;try{await api('login',{password:$('password').value});$('password').value='';await start();}finally{b.disabled=false;}});
 $('logout').onclick=run(async()=>{await api('logout',{});loggedOut();});
 for(const id of ['refresh','apply','search'])$(id).onclick=run(async()=>{state.page=1;if(id==='refresh')await loadDevices();await refresh();});
