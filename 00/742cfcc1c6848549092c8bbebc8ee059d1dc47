@@ -1,0 +1,85 @@
+plugin/src/main/java/dev/gomoku/practice/PracticeActions.java
+  s_7f332b793ba266::t_c7ace8c7325803 71-83,85
+  s_7f332b793ba266::t_a7051b39b51d25 60,62,65-70,90,125
+plugin/src/main/java/dev/gomoku/practice/PracticeSession.java
+  s_7f332b793ba266::t_a7051b39b51d25 148-153,168-171,206,228-231,234
+  s_7f332b793ba266::t_c7ace8c7325803 239
+plugin/src/main/java/dev/gomoku/practice/PracticePaper.java
+  s_7f332b793ba266::t_3f2ca2000fed83 67
+scripts/convert_guangdong_archive.py
+  s_7f332b793ba266::t_2872ec53f0b9bc 142,222-235,237-238,243-248,250-260,263,266-267,273-276,329,334,361,368-371
+  s_7f332b793ba266::t_10b70117ddf774 28-32,344-346
+  s_7f332b793ba266::t_2ebde91b4adcab 236,239-242,249,261-262,264-265,268-272
+  s_7f332b793ba266::t_0e57a83c51398b 1-27,33-141,143-221,277-289,298-328,330-333,335-343,347-359,362-367,372-389
+  s_7f332b793ba266::t_a84c6092b73999 360
+  s_7f332b793ba266::t_c7ace8c7325803 290-297
+plugin/src/test/java/dev/gomoku/practice/PracticeCatalogTest.java
+  s_7f332b793ba266::t_9ef0dba030ac5f 21,27-33,35-38,59-69
+  s_7f332b793ba266::t_6de5acdde8bb33 34
+  s_7f332b793ba266::t_26db73504c64ae 70
+scripts/test_guangdong_archive.py
+  s_7f332b793ba266::t_84283555a3f531 1-41,54-56
+  s_7f332b793ba266::t_9bcd1f9310d8c2 42-53
+build.gradle.kts
+  s_7f332b793ba266::t_a84c6092b73999 9
+docs/installation.md
+  s_7f332b793ba266::t_a7bb2c1fcbb80e 40-42
+  s_7f332b793ba266::t_058129318f062e 5,7,10,13,19,52,56
+plugin/src/main/java/dev/gomoku/practice/PracticeSections.java
+  s_7f332b793ba266::t_a7051b39b51d25 7,20-23
+distribution/inlay-gomoku-0.8.0.zip.sha256
+  s_7f332b793ba266::t_058129318f062e 1
+docs/superpowers/specs/2026-11-30-practice-archive-design.md
+  s_7f332b793ba266::t_a7051b39b51d25 1-11
+distribution/updatePlugins.xml
+  s_7f332b793ba266::t_058129318f062e 3
+plugin/src/test/java/dev/gomoku/practice/PracticeIntegrationTest.java
+  s_7f332b793ba266::t_0933ceb4762e4b 199,205,210,212,215-217,219-222,224,226-228
+  s_7f332b793ba266::t_9ef0dba030ac5f 422-428,430-438,440-447
+  s_7f332b793ba266::t_c7ace8c7325803 429,439
+plugin/src/test/java/dev/gomoku/practice/PracticeSectionsTest.java
+  s_7f332b793ba266::t_9ef0dba030ac5f 14-16,25-32,42
+plugin/src/main/java/dev/gomoku/practice/PracticeCatalog.java
+  s_7f332b793ba266::t_a7051b39b51d25 10-12,20,32-34,37,45-46
+  s_7f332b793ba266::t_10b70117ddf774 47
+  s_7f332b793ba266::t_0f16ab517e196c 48
+docs/practice.md
+  s_7f332b793ba266::t_6a1f8dc56ab878 1,5,7,9-11,13-25,35,53,55,133,146-148
+distribution/install.md
+  s_7f332b793ba266::t_058129318f062e 19-23,45,48,53-54,57,63,87,112
+  s_7f332b793ba266::t_a7bb2c1fcbb80e 132,138
+docs/superpowers/plans/2026-11-30-practice-archive.md
+  s_7f332b793ba266::t_a7051b39b51d25 1-2,7
+  s_6e526e27648c35::t_04969f506a64a6 3-6
+docs/verification.md
+  s_6e526e27648c35::t_04969f506a64a6 211-221
+plugin/src/main/resources/META-INF/plugin.xml
+  s_7f332b793ba266::t_a7051b39b51d25 54-55,61
+README.md
+  s_7f332b793ba266::t_058129318f062e 65,85,142,162
+  s_7f332b793ba266::t_6a1f8dc56ab878 21-26
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "00742cfcc1c6848549092c8bbebc8ee059d1dc47",
+  "prompts": {},
+  "sessions": {
+    "s_6e526e27648c35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "01a1da5e-b22c-7910-8af8-71b253b4ef1c",
+        "model": "unknown"
+      },
+      "human_author": "ZhuGeTian <65574903+ZhuGeTian@users.noreply.github.com>"
+    },
+    "s_7f332b793ba266": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1da5e-b22c-7910-8af8-71b253b4ef1c",
+        "model": "gpt-6-astra"
+      },
+      "human_author": "ZhuGeTian <65574903+ZhuGeTian@users.noreply.github.com>"
+    }
+  }
+}
