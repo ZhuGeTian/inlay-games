@@ -1,0 +1,52 @@
+docs/study-dashboard.md
+  s_28ede11b99a22d::t_0bcb9d3c0f0f66 15-22
+dashboard/public/app.js
+  s_28ede11b99a22d::t_0bcb9d3c0f0f66 97
+  s_882bdfd446838a::t_0fb90d55f74034 11,18,45,74,88-91,93-94,96,110-111
+  s_28ede11b99a22d::t_9aa438af8019dc 92,100
+dashboard/server.mjs
+  s_882bdfd446838a::t_0fb90d55f74034 46,136,139,141,144,148
+dashboard/test/server.test.mjs
+  s_882bdfd446838a::t_30a616f88172fc 123,131
+  s_882bdfd446838a::t_d5e607e7022643 9,85-86,98-122,124-130
+dashboard/test/device.browser.js
+  s_28ede11b99a22d::t_8569eb1df63b2d 1-8,10-15
+  s_882bdfd446838a::t_30a616f88172fc 9
+dashboard/store.mjs
+  s_882bdfd446838a::t_0fb90d55f74034 42,63-65,84,86-87,89,91-93,96,99,104,106
+dashboard/public/index.html
+  s_882bdfd446838a::t_0fb90d55f74034 6
+dashboard/public/style.css
+  s_882bdfd446838a::t_0fb90d55f74034 25-26
+docs/verification.md
+  s_28ede11b99a22d::t_0bcb9d3c0f0f66 224-230
+  s_28ede11b99a22d::t_0a4b0a3320c955 231
+README.md
+  s_28ede11b99a22d::t_0bcb9d3c0f0f66 31
+dashboard/test/retry-preview.mjs
+  s_28ede11b99a22d::t_509372ba2c02c2 7-8
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "19d44f360f451efa393c06175394cc708bd51447",
+  "prompts": {},
+  "sessions": {
+    "s_28ede11b99a22d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "01a1393c-b8a2-78e1-98f9-5c7f5fc9839e",
+        "model": "unknown"
+      },
+      "human_author": "ZhuGeTian <65574903+ZhuGeTian@users.noreply.github.com>"
+    },
+    "s_882bdfd446838a": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1393c-b8a2-78e1-98f9-5c7f5fc9839e",
+        "model": "gpt-6-astra"
+      },
+      "human_author": "ZhuGeTian <65574903+ZhuGeTian@users.noreply.github.com>"
+    }
+  }
+}
