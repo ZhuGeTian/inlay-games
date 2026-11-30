@@ -196,28 +196,36 @@ public final class PracticeIntegrationTest extends BasePlatformTestCase {
         click("D"); assertEquals("B", session.progress().choices.get(session.question().id()));
         click("D"); click("submit"); assertTrue(session.progress().result(session.question()).startsWith("正确"));
     }
+    // 真实题库通过两个目录入口加载，已知答案判分、未知答案保留选择，各卷续做隔离。
     public void testBundledPapersLoadSwitchAndRestoreOwnProgress() throws Exception {
         var entries = PracticeCatalog.bundled();
         if (entries.isEmpty()) return; // Public builds have no user-supplied banks.
         var idsBefore = new java.util.HashSet<>(session.getState().titles.keySet());
         var created = new java.util.ArrayList<java.nio.file.Path>();
+        var submitted = new java.util.HashMap<String, String>();
         try {
             for (var entry : entries) {
                 var cache = PracticeSession.directory().resolve(entry.id() + ".json");
                 if (!java.nio.file.Files.exists(cache)) created.add(cache);
-                session.openBundled(entry.id(), getProject(), myFixture.getEditor()); awaitLoad();
+                session.openCatalog(entry, getProject(), myFixture.getEditor()); awaitLoad();
                 assertEquals(entry.id(), session.paper().id()); assertEquals(entry.count(), session.paper().questions().size());
+                assertEquals("", session.getSection());
                 assertEquals(0, session.progress().index);
                 String firstAnswer = session.question().answer();
-                session.choose(firstAnswer); session.submit(); assertTrue(session.progress().result(session.question()).startsWith("正确"));
-                session.move(8);
+                for (char letter : (firstAnswer.isEmpty() ? "A" : firstAnswer).toCharArray()) session.choose(String.valueOf(letter));
+                session.submit(); assertTrue(session.progress().result(session.question()).contains(firstAnswer.isEmpty() ? "未提供答案" : "正确"));
+                session.move(Math.min(8, entry.count() - 1));
                 String answer = session.question().answer();
-                for (char letter : answer.toCharArray()) session.choose(String.valueOf(letter));
-                session.submit(); assertEquals(answer, session.progress().submitted.get(session.question().id()));
+                String selected = answer.isEmpty() ? "A" : answer;
+                for (char letter : selected.toCharArray()) session.choose(String.valueOf(letter));
+                session.submit(); assertEquals(selected, session.progress().submitted.get(session.question().id()));
+                submitted.put(entry.id(), selected);
                 assertTrue(session.progress().mistakes.isEmpty());
+                session.selectSection(PracticeSections.section(session.paper(), 0));
             }
-            var first = entries.get(0); session.openBundled(first.id(), getProject(), myFixture.getEditor()); awaitLoad();
-            assertEquals(8, session.progress().index); assertEquals("BD", session.progress().submitted.get(session.question().id()));
+            var first = entries.get(0); session.openCatalog(first, getProject(), myFixture.getEditor()); awaitLoad();
+            assertEquals(Math.min(8, first.count() - 1), session.progress().index);
+            assertEquals(submitted.get(first.id()), session.progress().submitted.get(session.question().id()));
             assertEquals(entries.size() + idsBefore.size(), session.getState().titles.size());
             assertEquals(entries.size() + idsBefore.size(), PracticeCatalog.entries(session.getState()).size());
         } finally { for (var cache : created) java.nio.file.Files.deleteIfExists(cache); }
@@ -410,6 +418,32 @@ public final class PracticeIntegrationTest extends BasePlatformTestCase {
         assertTrue(view().visibleText().contains("正确答案"));
         session.selectSection("言语理解"); assertEquals("政治理论", session.getSection());
         assertNotNull(ActionManager.getInstance().getAction("Moyu.Practice.Sections"));
+    }
+    // 新目录入口回到完整题库；四个新增板块进度在序列化后仍独立。
+    public void testArchiveOpeningRestoresWholeProgressAndAllNewSections() throws Exception {
+        var json = PracticePaperTest.json(); var qs = json.getAsJsonArray("questions");
+        var names = List.of("数量关系", "判断推理", "科学推理", "资料分析");
+        for (int i = 0; i < names.size(); i++) qs.get(i).getAsJsonObject().addProperty("section", names.get(i));
+        var paper = PracticePaperTest.parse(json);
+        session.accept(paper); session.move(2); session.choose("A");
+        session.progress().onlyWrong = true;
+        for (int i = 0; i < names.size(); i++) {
+            session.selectSection(names.get(i)); assertEquals(i, session.progress().index);
+            session.choose("B");
+        }
+        var serialized = XmlSerializer.deserialize(XmlSerializer.serialize(session.getState()), PracticeSession.SavedState.class);
+        session.loadState(serialized);
+        assertEquals("资料分析", session.getSection());
+        session.accept(paper, true);
+        assertEquals("", session.getSection()); assertEquals(2, session.progress().index);
+        assertFalse(session.progress().onlyWrong);
+        assertEquals("A", session.progress().choices.get(paper.questions().get(2).id()));
+        for (int i = 0; i < names.size(); i++) {
+            session.selectSection(names.get(i)); assertEquals(i, session.progress().index);
+            assertEquals("B", session.progress().choices.get(session.question().id()));
+        }
+        assertNotNull(ActionManager.getInstance().getAction("Moyu.Practice.SectionBanks"));
+        assertNotNull(ActionManager.getInstance().getAction("Moyu.Practice.Papers"));
     }
     // 隐藏、切换板块和持久化恢复均继续原段落及答案阶段。
     public void testResumePageAcrossHideSectionAndRestart() throws Exception {

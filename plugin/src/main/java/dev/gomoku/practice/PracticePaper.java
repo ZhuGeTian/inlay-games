@@ -64,7 +64,7 @@ public record PracticePaper(String id, String title, List<Question> questions) {
                 if (!Set.of("single", "multiple", "boolean").contains(type)) fail("未知题型：" + type);
                 String section = text(q, "section", false, 40);
                 if (section.equals("言语理解与表达")) section = "言语理解";
-                if (section.equals("常识判断")) section = "常识";
+                if (section.equals("常识判断") || section.equals("常识应用")) section = "常识";
                 JsonArray rawOptions = array(q, "options", true, 4);
                 int optionCount = type.equals("boolean") ? 2 : 4;
                 if (rawOptions.size() != optionCount) fail("题目 " + id + " 的选项数量必须为 " + optionCount + "。");

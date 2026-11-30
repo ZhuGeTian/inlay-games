@@ -11,7 +11,9 @@ public final class PracticeSectionsTest {
             try (var input = PracticeCatalog.open(entry.id())) {
                 var paper = PracticePaper.parse(PracticePaper.readBytes(input));
                 assertEquals(entry.id(), paper.id());
-                if (entry.count() == 225) { assertEquals(225, PracticeSections.count(paper, "言语理解")); continue; }
+                assertEquals(paper.questions().size(), PracticeSections.NAMES.stream().mapToInt(name -> PracticeSections.count(paper, name)).sum());
+                if (!entry.id().equals("f56c9fa049b76d20ae4dd8b5873d0c0790bdc6eb9cb011f2487eab2bdfa9db81")
+                        && !entry.id().equals("f73ecd4463b55f3573434a105fb68a24f6a16b1db1fe96a7b7841c45c27762bd")) continue;
                 assertEquals(10, PracticeSections.count(paper, "政治理论"));
                 assertEquals(5, PracticeSections.count(paper, "常识"));
                 assertEquals(15, PracticeSections.count(paper, "言语理解"));
@@ -20,7 +22,14 @@ public final class PracticeSectionsTest {
                 assertEquals("常识", PracticeSections.section(paper, 14));
                 assertEquals("言语理解", PracticeSections.section(paper, 15));
                 assertEquals("言语理解", PracticeSections.section(paper, 29));
-                assertEquals("", PracticeSections.section(paper, 30));
+                assertEquals(15, PracticeSections.count(paper, "数量关系"));
+                assertEquals(20, PracticeSections.count(paper, "判断推理"));
+                assertEquals(5, PracticeSections.count(paper, "科学推理"));
+                assertEquals(20, PracticeSections.count(paper, "资料分析"));
+                assertEquals("数量关系", PracticeSections.section(paper, 30));
+                assertEquals("判断推理", PracticeSections.section(paper, 45));
+                assertEquals("科学推理", PracticeSections.section(paper, 65));
+                assertEquals("资料分析", PracticeSections.section(paper, 70));
                 var other = new PracticePaper("0".repeat(64), paper.title(), paper.questions());
                 assertEquals(0, PracticeSections.count(other, "政治理论"));
             }
@@ -30,7 +39,7 @@ public final class PracticeSectionsTest {
     @Test public void cardSequenceSkipsOtherSectionsAndStopsAtLastAnswer() throws Exception {
         var json = PracticePaperTest.json(); var questions = json.getAsJsonArray("questions");
         questions.get(0).getAsJsonObject().addProperty("section", "言语理解与表达");
-        questions.get(1).getAsJsonObject().addProperty("section", "常识判断");
+        questions.get(1).getAsJsonObject().addProperty("section", "常识应用");
         questions.get(3).getAsJsonObject().addProperty("section", "言语理解");
         var paper = PracticePaperTest.parse(json); var p = new PracticeProgress(); p.section = "言语理解";
         p.normalize(paper); assertEquals(List.of(0, 3), p.indices(paper));

@@ -57,27 +57,37 @@ public final class PracticeActions {
         @Override public void actionPerformed(AnActionEvent e) { PracticeSession.getInstance().openSample(e.getProject(), editor(e)); }
     }
     public static final class Papers extends LoadAction {
+        // 选择完整套卷并恢复该卷的整卷进度。
         @Override public void actionPerformed(AnActionEvent e) {
-            var session = PracticeSession.getInstance();
-            java.util.List<PracticeCatalog.Entry> entries;
-            try { entries = PracticeCatalog.entries(session.getState()); }
-            catch (java.io.IOException error) { Messages.showErrorDialog(e.getProject(), error.getMessage(), "选择试卷"); return; }
-            if (entries.isEmpty()) { Messages.showInfoMessage(e.getProject(), "请先导入题库或打开示例试卷。", "选择试卷"); return; }
-            Editor target = editor(e);
-            JBPopupFactory.getInstance().createPopupChooserBuilder(entries).setTitle("选择试卷（输入年份或名称筛选）")
-                    .setNamerForFiltering(PracticeCatalog.Entry::title).setItemChosenCallback(entry -> {
-                        if (e.getProject() != null && e.getProject().isDisposed()) return;
-                        if (entry.bundled()) session.openBundled(entry.id(), e.getProject(), target);
-                        else session.openPaper(entry.id(), e.getProject(), target);
-                    }).createPopup().showInFocusCenter();
+            chooseBank(e, false);
         }
     }
+    public static final class SectionBanks extends LoadAction {
+        // 从跨年份板块题库选择专项，仍沿用现有题目视图和区域设置。
+        @Override public void actionPerformed(AnActionEvent e) { chooseBank(e, true); }
+    }
+    // 两类目录共用筛选和后台加载，打开成功后才切换练习模式。
+    private static void chooseBank(AnActionEvent e, boolean sections) {
+        var session = PracticeSession.getInstance();
+        String title = sections ? "历年板块练习" : "套卷练习";
+        java.util.List<PracticeCatalog.Entry> entries;
+        try { entries = PracticeCatalog.select(PracticeCatalog.entries(session.getState()), sections); }
+        catch (java.io.IOException error) { Messages.showErrorDialog(e.getProject(), error.getMessage(), title); return; }
+        if (entries.isEmpty()) { Messages.showInfoMessage(e.getProject(), sections ? "当前安装包未包含板块题库，可先打开试卷后选择“本卷板块”。" : "请先导入题库或打开示例试卷。", title); return; }
+        Editor target = editor(e);
+        JBPopupFactory.getInstance().createPopupChooserBuilder(entries).setTitle(title + "（输入年份、卷别或板块筛选）")
+                .setNamerForFiltering(PracticeCatalog.Entry::title).setItemChosenCallback(entry -> {
+                    if (e.getProject() != null && e.getProject().isDisposed()) return;
+                    session.openCatalog(entry, e.getProject(), target);
+                }).createPopup().showInFocusCenter();
+    }
     public static class Show extends DumbAwareAction {
+        // 在当前编辑器显示已加载题库，尚未选择时提示两个练习入口。
         @Override public void actionPerformed(AnActionEvent e) {
             var session = PracticeSession.getInstance();
             Editor editor = editor(e);
             if (editor == null) Messages.showInfoMessage(e.getProject(), "请先打开一个代码或文本文件。", "行测刷题");
-            else if (!session.hasPaper()) Messages.showInfoMessage(e.getProject(), "请先通过“选择试卷”打开试卷，也可以导入题库或打开示例。", "行测刷题");
+            else if (!session.hasPaper()) Messages.showInfoMessage(e.getProject(), "请先通过“套卷练习”或“历年板块练习”打开题库，也可以导入题库或打开示例。", "行测刷题");
             else session.showHere(editor);
         }
     }
@@ -112,7 +122,7 @@ public final class PracticeActions {
             }
             Editor target = editor(e);
             JBPopupFactory.getInstance().createPopupChooserBuilder(new ArrayList<>(choices.keySet()))
-                    .setTitle("板块练习 · " + paper.title()).setItemChosenCallback(label -> {
+                    .setTitle("本卷板块 · " + paper.title()).setItemChosenCallback(label -> {
                         if (session.paper() != paper || e.getProject() != null && e.getProject().isDisposed()) return;
                         session.selectSection(choices.get(label));
                         if (target != null && !target.isDisposed()) session.show(target);

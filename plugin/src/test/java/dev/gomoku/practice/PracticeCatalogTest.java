@@ -18,12 +18,24 @@ public final class PracticeCatalogTest {
         assertThrows(IOException.class, () -> PracticeCatalog.open("../invalid"));
         assertThrows(IOException.class, () -> PracticeCatalog.parse("[{}]".getBytes(StandardCharsets.UTF_8)));
     }
+    // 每份发行题库均经真实解析器解码，并核验来源、分类和共享资料。
     @Test public void packagedBanksMatchIndexAndKeepAllQuestionTypesMaterialsAndImages() throws Exception {
         for (var entry : PracticeCatalog.bundled()) {
             PracticePaper paper;
             try (var input = PracticeCatalog.open(entry.id())) { paper = PracticePaper.parse(PracticePaper.readBytes(input)); }
             assertEquals(entry.id(), paper.id()); assertEquals(entry.title(), paper.title()); assertEquals(entry.count(), paper.questions().size());
-            if (entry.count() == 225) { checkVerbalBank(paper); continue; }
+            if (entry.id().equals("99b6563e7c47e88fd60063761bb565e4a12284fd80e6c25e2e3cea54d74d1d2f")) { checkVerbalBank(paper); continue; }
+            if (!entry.id().equals("f56c9fa049b76d20ae4dd8b5873d0c0790bdc6eb9cb011f2487eab2bdfa9db81")
+                    && !entry.id().equals("f73ecd4463b55f3573434a105fb68a24f6a16b1db1fe96a7b7841c45c27762bd")) {
+                for (int i = 0; i < paper.questions().size(); i++) {
+                    var q = paper.questions().get(i);
+                    assertTrue(PracticeSections.NAMES.contains(PracticeSections.section(paper, i)));
+                    if (!entry.section().isEmpty()) assertEquals(entry.section(), q.section());
+                    if (q.section().equals("资料分析")) assertFalse(q.materialImages().isEmpty() && q.material().isBlank());
+                    if (!q.answer().isEmpty()) { assertTrue(q.validChoice(q.answer())); assertFalse(q.answerSource().isBlank()); }
+                }
+                continue;
+            }
             assertEquals(90, paper.questions().size());
             assertEquals(4, paper.questions().stream().filter(q -> q.type().equals("boolean")).count());
             assertEquals(2, paper.questions().stream().filter(q -> q.type().equals("multiple")).count());
@@ -43,6 +55,18 @@ public final class PracticeCatalogTest {
             }
             for (int i = 45; i < 50; i++) assertFalse(paper.questions().get(i).images().isEmpty());
         }
+    }
+    // 分类取自元数据，缓存合并后仍保留专项身份，旧目录保持兼容。
+    @Test public void catalogSeparatesWholePapersAndSectionsWithoutReadingBanks() throws Exception {
+        String a = "a".repeat(64), b = "b".repeat(64);
+        var entries = PracticeCatalog.parse(("[{\"id\":\"" + a + "\",\"title\":\"2024 卷\",\"questionCount\":90},"
+                + "{\"id\":\"" + b + "\",\"title\":\"历年数量\",\"questionCount\":120,\"section\":\"数量关系\"}]").getBytes(StandardCharsets.UTF_8));
+        var saved = new PracticeSession.SavedState(); saved.titles.put(b, "缓存名称");
+        var merged = PracticeCatalog.merge(entries, saved);
+        assertEquals(List.of(entries.get(0)), PracticeCatalog.select(merged, false));
+        assertEquals(List.of(entries.get(1)), PracticeCatalog.select(merged, true));
+        assertThrows(IOException.class, () -> PracticeCatalog.parse(("[{\"id\":\"" + a
+                + "\",\"title\":\"坏目录\",\"questionCount\":1,\"section\":\"不存在\"}]").getBytes(StandardCharsets.UTF_8)));
     }
     // 真实专项题库的分组、完整选项、答案来源和跨页文字必须保持完整。
     private static void checkVerbalBank(PracticePaper paper) {

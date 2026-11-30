@@ -145,6 +145,12 @@ public final class PracticeSession implements PersistentStateComponent<PracticeS
         if (!validId(id)) return;
         load(null, true, true, project, editor, id);
     }
+    // 目录选择始终恢复该题库的完整序列，取消或失败不修改当前板块。
+    void openCatalog(PracticeCatalog.Entry entry, Project project, Editor editor) {
+        if (!validId(entry.id())) return;
+        load(entry.bundled() ? null : directory().resolve(entry.id() + ".json"), entry.bundled(), true,
+                project, editor, entry.bundled() ? entry.id() : null, null, true);
+    }
     private void load(Path file, boolean cache, boolean reveal, Project project, Editor editor) {
         load(file, cache, reveal, project, editor, null);
     }
@@ -159,6 +165,10 @@ public final class PracticeSession implements PersistentStateComponent<PracticeS
         load(file, cache, reveal, project, editor, bundledId, null);
     }
     private void load(Path file, boolean cache, boolean reveal, Project project, Editor editor, String bundledId, PracticeMistakes.Entry focus) {
+        load(file, cache, reveal, project, editor, bundledId, focus, false);
+    }
+    // 在后台校验和缓存，完整成功后再原子切换题库与练习模式。
+    private void load(Path file, boolean cache, boolean reveal, Project project, Editor editor, String bundledId, PracticeMistakes.Entry focus, boolean whole) {
         if (loading || disposed) return;
         loading = true;
         long requested = ++revision;
@@ -193,7 +203,7 @@ public final class PracticeSession implements PersistentStateComponent<PracticeS
             @Override public void onSuccess() {
                 if (disposed || requested != revision || project != null && project.isDisposed()) return;
                 if (focus != null) state.section = focus.section();
-                accept(parsed);
+                accept(parsed, whole);
                 if (focus != null) {
                     for (int i = 0; i < paper.questions().size(); i++) if (paper.questions().get(i).id().equals(focus.questionId())) {
                         progress().index = i; progress().answerVisible = false; progress().page = 0;
@@ -215,12 +225,18 @@ public final class PracticeSession implements PersistentStateComponent<PracticeS
     }
     // 加载试卷时保留可用的板块选择，未分类题库回到整卷。
     synchronized void accept(PracticePaper value) {
+        accept(value, false);
+    }
+    // 保留旧入口的板块续练；目录入口独立恢复整份题库的进度。
+    synchronized void accept(PracticePaper value, boolean whole) {
         hide();
         paper = value;
+        if (whole) state.section = "";
         if (isSectionMode() && PracticeSections.count(value, state.section) == 0) state.section = "";
         state.paperId = value.id();
         state.titles.put(value.id(), value.title());
         state.counts.put(value.id(), value.questions().size());
+        if (whole) progress().onlyWrong = false;
         progress().normalize(value);
     }
     // 用户主动选择“在此处显示”才重设锚点，显隐快捷键继续保留固定位置。
