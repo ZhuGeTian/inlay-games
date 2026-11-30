@@ -2,21 +2,21 @@
 
 ## 下载正确的安装包
 
-打开 [GitHub Releases](https://github.com/ZhuGeTian/inlay-games/releases/latest)，在Assets下载`inlay-gomoku-0.8.0.zip`及同名`.sha256`文件。**不要下载Source code ZIP来安装插件，也不要解压后只安装一个JAR。** 同一个插件ZIP适用于Android Studio与IntelliJ IDEA。
+打开 [GitHub Releases](https://github.com/ZhuGeTian/inlay-games/releases/latest)，在Assets下载`inlay-gomoku-0.8.1.zip`及同名`.sha256`文件。**不要下载Source code ZIP来安装插件，也不要解压后只安装一个JAR。** 同一个插件ZIP适用于Android Studio与IntelliJ IDEA。
 
-0.8.0发行包大小29520924字节，SHA-256：
+0.8.1发行包大小29574428字节，SHA-256：
 
 ```text
-c0b02fdafede5c501ab161b8ebb5090986ce72bdd092e23cc87c19a078817dda
+87798f8e305500b087fd5a4eab7938112ba64a154a0b6cf905c343353aa607bf
 ```
 
-macOS运行`shasum -a 256 inlay-gomoku-0.8.0.zip`；Linux运行`sha256sum inlay-gomoku-0.8.0.zip`；Windows PowerShell运行`Get-FileHash inlay-gomoku-0.8.0.zip -Algorithm SHA256`。与发行页校验值不同就不要安装。
+macOS运行`shasum -a 256 inlay-gomoku-0.8.1.zip`；Linux运行`sha256sum inlay-gomoku-0.8.1.zip`；Windows PowerShell运行`Get-FileHash inlay-gomoku-0.8.1.zip -Algorithm SHA256`。与发行页校验值不同就不要安装。
 
 ## 在IDE安装
 
 1. 在About查看Build号，去掉AI-/IC-/IU-前缀后，应在232.10072.27到262.*范围内。声明范围不代表每个版本均实测；不要修改ZIP里的范围来绕过兼容检查。
 2. 打开Settings（设置）→ Plugins（插件）→ 齿轮 → Install Plugin from Disk（从磁盘安装），选择完整ZIP。
-3. 保存工作，按IDE提示重启；在插件列表确认Moyu Collection（摸鱼合集）0.8.0已启用。旧版Inlay Gomoku使用相同插件ID `dev.gomoku.inlay`，可覆盖升级。
+3. 保存工作，按IDE提示重启；在插件列表确认Moyu Collection（摸鱼合集）0.8.1已启用。旧版Inlay Gomoku使用相同插件ID `dev.gomoku.inlay`，可覆盖升级。
 4. 打开文本代码文件，在光标处右键“摸鱼合集”。创建或加入指定游戏房间；房间码从公共菜单复制。
 
 如果快捷键被其他插件占用，可在IDE Keymap中查找“显示／隐藏内容”并调整绑定。macOS默认Control+G。游戏字号从“调节字号”设置，范围8～32；小说字号跟随编辑器。
@@ -49,10 +49,10 @@ Ctrl+D 同时隐藏／显示顶部两行试卷信息和完整底部操作栏，�
 
 ## 交给有本机操作权限的AI
 
-把 [AI安装说明](../distribution/install.md) 交给AI读取。在线固定地址为 [install.md](https://zhugetian.com/gomoku/install.md)。只有网页访问能力的AI不能安装本机插件；重启前应保存工作。GitHub发行包与该说明中的0.8.0包使用相同校验值。
+把 [AI安装说明](../distribution/install.md) 交给AI读取。在线固定地址为 [install.md](https://zhugetian.com/gomoku/install.md)。只有网页访问能力的AI不能安装本机插件；重启前应保存工作。GitHub发行包与该说明中的0.8.1包使用相同校验值。
 
 安装后查阅：[详细规则](../README.md#支持的游戏) · [数组说明](array-guide.md) · [英文词典](glossary.md)。
 
-## 个人看板（0.8.0）
+## 个人看板（0.8.1）
 
 安装后可在Tools → 摸鱼合集 → 行测刷题中打开或连接[个人看板](https://zhugetian.com/study/)。先在网页用个人密码登录并生成一次性配对码，再在插件中输入。配对后后台自动同步；公开安装包不包含登录凭证。详见[看板说明](study-dashboard.md)。

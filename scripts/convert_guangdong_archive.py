@@ -155,7 +155,7 @@ def convert_pdf(source, audit):
                 kind = ('boolean' if number <= (5 if year == 2024 else 4) else
                         'multiple' if number in (range(11, 16) if year == 2024 else (9, 10)) else 'single') if year >= 2024 else 'single'
                 parts = question_parts(text, kind)
-                image_question = bool(extra) or section in ('数量关系', '科学推理') or not parts or any(not o['text'] for o in parts[1])
+                image_question = bool(extra) or section == '科学推理' or not parts or not parts[0] or any(not o['text'] for o in parts[1])
                 q = {'id': f'gd-{label}-{number:03}', 'type': kind, 'section': section,
                      'sourceNumber': number, 'sourcePages': sorted({l['page'] + 1 for l in selected}), 'sourceText': text}
                 if image_question:

@@ -52,6 +52,8 @@ public record PracticePaper(String id, String title, List<Question> questions) {
             String title = text(root, "title", true, 200);
             JsonArray entries = array(root, "questions", true, 500);
             if (entries.isEmpty()) fail("题库至少需要一道题。");
+            String hash = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes));
+            PracticeText.apply(hash, entries);
             var ids = new HashSet<String>();
             var questions = new ArrayList<Question>();
             var decoder = new Images();
@@ -86,7 +88,6 @@ public record PracticePaper(String id, String title, List<Question> questions) {
                         text(q, "stem", true, 16000), decoder.list(q, "images"), List.copyOf(options), answer,
                         text(q, "explanation", false, 40000), section, text(q, "answerSource", false, 4000)));
             }
-            String hash = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes));
             return PracticeAnswers.apply(new PracticePaper(hash, title, List.copyOf(questions)));
         } catch (JsonParseException | IllegalArgumentException | IllegalStateException | UnsupportedOperationException | NoSuchAlgorithmException e) {
             throw new IOException("题库格式错误：" + e.getMessage(), e);
