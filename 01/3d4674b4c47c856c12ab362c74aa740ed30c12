@@ -1,0 +1,27 @@
+dashboard/server.mjs
+  s_882bdfd446838a::t_3687a87c175acb 31-34,36-44,47,53-56,61-62
+  s_882bdfd446838a::t_a55801bcd6d7dc 57-60
+dashboard/test/server.test.mjs
+  s_882bdfd446838a::t_a55801bcd6d7dc 79-81
+  s_882bdfd446838a::t_fdaab317153d80 60-78,82-97
+docs/study-dashboard.md
+  s_882bdfd446838a::t_a55801bcd6d7dc 66-68,88-89
+docs/verification.md
+  s_882bdfd446838a::t_5ed120c328f487 264-271
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "013d4674b4c47c856c12ab362c74aa740ed30c12",
+  "prompts": {},
+  "sessions": {
+    "s_882bdfd446838a": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1393c-b8a2-78e1-98f9-5c7f5fc9839e",
+        "model": "gpt-6-astra"
+      },
+      "human_author": "ZhuGeTian <65574903+ZhuGeTian@users.noreply.github.com>"
+    }
+  }
+}
