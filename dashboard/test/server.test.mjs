@@ -57,6 +57,44 @@ test('AI无配置、空记录和上游错误不会伪造结果',async()=>{
  await assert.rejects(analyze(store,{},{base:'https://example.com',model:'test',key:'secret'},async()=>new Response('sensitive provider text',{status:402})),e=>e.status===502&&!e.message.includes('sensitive'));
 });
 
+// 核对 OpenAI 请求协议、隐私开关和推理预算，不将推理内容当作复盘正文。
+test('OpenAI Responses输出完整复盘并保留设备范围',async()=>{
+ const store={summary:()=>({totals:{attempts:2},from:'2026-12-01',to:'2026-12-01',deviceId:'device-a'}),list:()=>({rows:[]})};
+ const config={base:'https://api.openai.com/v1',model:'gpt-6-astra',key:'test-key'};
+ const result=await analyze(store,{deviceId:'device-a'},config,async(url,options)=>{
+  assert.equal(String(url),'https://api.openai.com/v1/responses');
+  const request=JSON.parse(options.body);
+  assert.equal(request.model,'gpt-6-astra');assert.equal(request.store,false);
+  assert.equal(request.max_output_tokens,4096);assert.equal(request.reasoning.effort,'low');
+  assert.equal(request.max_tokens,undefined);assert.equal(request.messages,undefined);
+  assert.equal(request.input[0].role,'system');assert.equal(JSON.parse(request.input[1].content).summary.deviceId,'device-a');
+  assert(!options.body.includes('test-key'));assert.equal(options.redirect,'error');
+  return new Response(JSON.stringify({status:'completed',output:[
+   {type:'reasoning',summary:[{type:'summary_text',text:'不应展示'}]},
+   {type:'message',role:'assistant',content:[{type:'output_text',text:'本期概况'},{type:'output_text',text:'复习建议'}]}
+  ]}));
+ });
+ assert.equal(result.report,'本期概况\n复习建议');assert.equal(result.model,'gpt-6-astra');assert.equal(result.deviceId,'device-a');
+ for(const response of [{status:'incomplete',output:[{type:'message',role:'assistant',content:[{type:'output_text',text:'半截正文'}]}]},
+  {status:'completed',output:[]},
+  {status:'completed',output:[{type:'message',role:'assistant',content:[{type:'output_text',text:{invalid:true}}]}]},
+  {status:'failed',error:{message:'private'}}]){
+  await assert.rejects(analyze(store,{},config,async()=>new Response(JSON.stringify(response))),e=>e.status===502&&!e.message.includes('private'));
+ }
+});
+
+// 保留旧服务的请求与返回格式，确保回退配置可直接使用。
+test('DeepSeek继续使用Chat Completions',async()=>{
+ const store={summary:()=>({totals:{attempts:1}}),list:()=>({rows:[]})};
+ const result=await analyze(store,{},{base:'https://api.deepseek.com/v1/',model:'deepseek-chat',key:'test-key'},async(url,options)=>{
+  assert.equal(String(url),'https://api.deepseek.com/v1/chat/completions');
+  const request=JSON.parse(options.body);assert.equal(request.max_tokens,1400);assert.equal(request.thinking.type,'disabled');
+  assert.equal(request.store,undefined);assert.equal(request.messages.length,2);
+  return new Response(JSON.stringify({choices:[{message:{content:'旧服务复盘'}}]}));
+ });
+ assert.equal(result.report,'旧服务复盘');
+});
+
 // 使用真实 HTTP 验证重做权限、判分、幂等与统计，原记录始终保持不变。
 test('看板重做：鉴权、防伪、幂等、题型与历史统计',async()=>{
  const app=createApp({dbPath:':memory:',origin:'http://localhost',passwordHash:passwordHash('retry-test')});

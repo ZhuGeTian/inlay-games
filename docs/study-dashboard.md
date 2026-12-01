@@ -63,7 +63,9 @@
 
 AI 推断不等于结论；样本少时参考价值有限。每次点击会使用所配置服务商的API额度；一分钟内限制重复生成。服务不可用时明确报错，统计和做题继续可用。
 
-当前使用 DeepSeek，接口与模型按 [DeepSeek 官方文档](https://api-docs.deepseek.com/) 配置。密钥只在服务器环境文件，浏览器与插件都不持有。
+当前使用 OpenAI `gpt-6-astra`，通过 Responses 接口生成复盘，设置 `store: false`、低推理强度，输出预算为4096 tokens（包含推理）。密钥只在服务器环境文件，浏览器与插件都不持有。切换仅涉及看板服务，插件无需更新，已有报告继续保留。模型说明见 [OpenAI 官方文档](https://developers.openai.com/api/docs/models/gpt-6-astra)。
+
+OpenAI 官方地址自动使用 Responses；其他服务继续使用 Chat Completions，DeepSeek 配置仍可用于回退。未完整生成或格式异常的回复不会保存为报告。
 
 ## 自建部署
 
@@ -83,8 +85,8 @@ AI 推断不等于结论；样本少时参考价值有限。每次点击会使�
 | STUDY_PORT | 本地监听端口，默认3107 |
 | STUDY_ORIGIN | 允许网页提交的来源，当前https://zhugetian.com |
 | STUDY_PASSWORD_HASH | `passwordHash()`生成的salt:scrypt哈希，不填明文密码 |
-| AI_BASE_URL | 服务商API基地址，例如https://api.deepseek.com |
-| AI_MODEL | 服务商支持的模型，例如deepseek-flash |
+| AI_BASE_URL | 服务商API基地址，当前https://api.openai.com/v1 |
+| AI_MODEL | 服务商支持的模型，当前gpt-6-astra |
 | AI_API_KEY | 服务端API密钥 |
 
 通过 `dashboard/server.mjs` 导出的 `passwordHash()` 创建访问密码哈希，应通过标准输入或受保护文件传入密码，不在命令行历史中直接写密码。更换密码后应清空数据库 sessions 表使旧登录失效，再重启看板服务；设备凭证可在网页单独撤销。
